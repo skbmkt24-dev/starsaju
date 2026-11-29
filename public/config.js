@@ -1,0 +1,10 @@
+window.STARSAJU_CONFIG = Object.freeze({
+  appVersion: "0.1.0",
+  engineVersion: "starsaju-samju-1.0.0",
+  ga4MeasurementId: "",
+  adsenseClientId: "",
+  adsenseSlotId: "",
+  gamRewardedAdUnitPath: "",
+  mainCtaUrl: "",
+  adMode: "unconfigured"
+});
