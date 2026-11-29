@@ -1,6 +1,6 @@
 {
   "name": "starsaju",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,9 +11,12 @@
     "dev": "npx wrangler dev",
     "preview": "node scripts/serve.mjs",
     "deploy": "npx wrangler deploy",
-    "data:sync": "node scripts/sync-celebrities.mjs"
+    "data:sync": "node scripts/sync-celebrities.mjs",
+    "portraits:sync": "node scripts/sync-portraits.mjs",
+    "portraits:prepare": "node scripts/prepare-portraits.mjs"
   },
   "devDependencies": {
+    "sharp": "0.35.5",
     "wrangler": "^4.54.0"
   }
 }

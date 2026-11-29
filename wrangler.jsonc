@@ -9,7 +9,7 @@
     "not_found_handling": "single-page-application"
   },
   "vars": {
-    "APP_VERSION": "0.1.0",
+    "APP_VERSION": "0.1.1",
     "ENGINE_VERSION": "starsaju-samju-1.0.0"
   },
   "observability": {
