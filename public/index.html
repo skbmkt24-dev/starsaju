@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f0e6">
+  <meta name="description" content="생년월일로 만나는 나와 사주 궁합이 잘 맞는 한국 연예인 TOP 3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>운명의 이상형 — StarSaju</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="StarSaju 처음으로">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span><b>StarSaju</b><small>운명의 이상형</small></span>
+    </a>
+    <span class="header-note">회원가입 없이 · 약 10초</span>
+  </header>
+
+  <main>
+    <section id="intro" class="hero panel">
+      <p class="eyebrow">KOREAN DESTINY MATCH</p>
+      <h1>나와 사주 궁합이<br><em>가장 잘 맞는 연예인</em>은?</h1>
+      <p class="hero-copy">양력 생년월일의 삼주를 바탕으로 1,000명 데이터에서 운명의 TOP 3를 찾아드려요.</p>
+      <div class="constellation" aria-hidden="true"><span>✦</span><i></i><span>·</span><i></i><span>✧</span></div>
+
+      <form id="destiny-form" novalidate>
+        <fieldset>
+          <legend>나의 생년월일</legend>
+          <label class="date-field">
+            <span class="sr-only">양력 생년월일</span>
+            <input id="birth-date" name="birthDate" type="date" min="1901-01-01" required autocomplete="bday">
+          </label>
+          <p class="field-hint">양력 기준 · 입력값은 기기 밖으로 전송하거나 저장하지 않아요.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>나의 성별</legend>
+          <div class="segmented two">
+            <label><input type="radio" name="userGender" value="female" checked><span>여성</span></label>
+            <label><input type="radio" name="userGender" value="male"><span>남성</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>누구와의 궁합을 볼까요?</legend>
+          <div class="segmented three">
+            <label><input type="radio" name="targetGender" value="male" checked><span>남자 연예인</span></label>
+            <label><input type="radio" name="targetGender" value="female"><span>여자 연예인</span></label>
+            <label><input type="radio" name="targetGender" value="all"><span>모두</span></label>
+          </div>
+        </fieldset>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <button class="primary-button" type="submit"><span>나의 운명 TOP 3 보기</span><b aria-hidden="true">→</b></button>
+      </form>
+      <p class="micro-disclaimer">전통 명리 해석을 정량화한 오락용 자체 지표이며 과학적 확률이 아닙니다.</p>
+    </section>
+
+    <section id="loading" class="loading panel" hidden aria-live="polite">
+      <div class="orbit"><span>✦</span></div>
+      <h2>별자리보다 촘촘하게<br>삼주의 인연을 찾는 중</h2>
+      <p id="loading-status">천간과 지지를 살펴보고 있어요…</p>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="result-heading">
+        <p class="eyebrow">YOUR DESTINY TOP 3</p>
+        <h2>당신의 운명과<br>가장 가까운 세 사람</h2>
+        <p id="calculation-note" class="calculation-note"></p>
+      </div>
+      <div id="top-results" class="top-results"></div>
+      <div class="result-actions">
+        <button id="save-card" class="secondary-button" type="button">결과 카드 저장</button>
+        <button id="share-result" class="secondary-button" type="button">SNS 공유</button>
+      </div>
+
+      <section class="favorite-search panel-soft">
+        <p class="eyebrow">MY FAVORITE</p>
+        <h3>내 최애와의 궁합도 궁금하다면?</h3>
+        <p>이름을 찾고 광고 1회를 시청하면 한 사람의 결과가 열립니다. 광고가 없으면 바로 보여드려요.</p>
+        <form id="search-form" class="search-row">
+          <label><span class="sr-only">연예인 이름</span><input id="celebrity-query" type="search" maxlength="30" placeholder="연예인 이름 검색" autocomplete="off"></label>
+          <button type="submit">검색</button>
+        </form>
+        <div id="search-results" class="search-results" aria-live="polite"></div>
+        <div id="favorite-result"></div>
+      </section>
+
+      <div id="general-ad" class="ad-slot" hidden><small>광고</small></div>
+
+      <section class="cta-card">
+        <span class="cta-symbol" aria-hidden="true">相</span>
+        <div><p class="eyebrow">NEXT DESTINY</p><h3>연예인이 아닌<br>두 사람의 진짜 교집합</h3><p>관계의 흐름과 서로의 언어를 더 깊게 살펴보세요.</p></div>
+        <a id="main-cta" class="primary-button" href="#" aria-disabled="true"><span>운명의 교집합 만나기</span><b>→</b></a>
+      </section>
+
+      <button id="restart" class="text-button" type="button">다시 테스트하기</button>
+    </section>
+  </main>
+
+  <footer>
+    <b>StarSaju</b>
+    <nav><a href="/privacy.html">개인정보처리방침</a><a href="/terms.html">서비스 이용약관</a></nav>
+    <p>출생시간이 없어 시주를 제외한 삼주를 사용합니다. 절기 경계일은 결과가 달라질 수 있습니다.</p>
+  </footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/config.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
