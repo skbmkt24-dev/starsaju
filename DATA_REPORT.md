@@ -29,3 +29,18 @@
 - 출생시간은 생성하거나 추정하지 않았다.
 
 `verification_status=official_profile`은 Wikidata에 HTTPS 공식 웹사이트가 함께 등록된 경우이고, `wikidata_wikipedia`는 Wikidata와 한국어 위키백과 연결을 확인한 경우다. 공개 원천도 오류가 있을 수 있으므로 정정 요청 절차와 정기 갱신이 필요하다.
+
+## v0.1.1 프로필 사진 조사
+
+2026-11-29 Wikidata P18과 Wikimedia Commons 파일 메타데이터를 조회했다. 수집 원본과 파일별 판단은 `data/portrait-audit.json`에 있다.
+
+| 항목 | 건수 |
+|---|---:|
+| 기존 DB 조사 인원 | 1,000명 |
+| Commons 사진 후보 확인 | 388명 · 파일 409개 |
+| P18 사진 미확보 | 612명 |
+| 표시된 저작권 라이선스가 상업 이용 및 편집을 허용 | 387명 · 파일 408개 |
+| Commons에 초상 관련 제한 표시 | 파일 55개 |
+| 서비스 및 공유 카드 사용 승인 | 0명 |
+
+Commons 파일의 저작권 라이선스와 해당 인물의 초상 관련 권리를 따로 평가했다. Commons 제한 표시는 검토 참고 정보이며, 표시가 없는 경우에도 증빙이 확인될 때까지 후보 상태를 유지한다. 이번 조사에서 상업용 궁합 결과 화면과 공유 카드에 대한 초상 관련 사용 증빙은 확보하지 못했다. 공개 빌드의 사진 목록은 비어 있으며 1,000명 모두 기본 프로필로 표시한다. [Wikimedia Commons 재사용 안내](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia)

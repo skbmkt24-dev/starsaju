@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-- 앱 버전: `0.1.0`
+- 앱 버전: `0.1.1`
 - 엔진 버전: `starsaju-samju-1.0.0`
 - 데이터: 실제 공개 인물 1,000명(남 500·여 500)
 - 런타임: Cloudflare Workers + Static Assets
@@ -59,6 +59,14 @@ npm run check:data
 ```
 
 수집기는 Wikidata SPARQL과 한국어 위키백과 연결을 사용하고 공식 URL이 있는 경우 별도 상태로 기록한다. 출생시간과 허위 인물은 생성하지 않는다. 자세한 기준은 `DATA_REPORT.md`를 참고한다.
+
+### 프로필 사진 갱신
+
+`npm run portraits:sync`는 기존 인물의 Wikidata P18과 Commons 메타데이터를 `data/portrait-audit.json`에 저장한다. 후보 목록에는 파일별 저작자, 출처, 라이선스, 상업적 저작권 이용 판단 및 초상 관련 검토 상태가 남는다. 원본 이미지와 후보 목록은 공개 빌드에 포함되지 않는다.
+
+특정 사진의 상업용 결과 화면 게시 권리가 확인되면 `data/portrait-approvals.json`에 인물 ID, 후보 파일명, Commons SHA-1, 권리 증빙 문서의 참조값, `personalityRights: "confirmed"`, `approvedUses: ["commercial_web"]`, 라이선스와 저작자가 요구하는 표기 문구를 `attribution`에 기록한다. 증빙 문서 자체는 저장소 밖에서 관리한다. 해당 인물의 얼굴과 화질을 확인한 3:4 영역을 원본 픽셀 좌표 `crop: { left, top, width, height }`로 지정하고 `visualReview: "passed"`를 기록한다.
+
+`npm run portraits:prepare`는 해당 원본의 해시를 확인하고 240×320 및 480×640 WebP를 생성한다. 결과물을 시각 확인한 뒤 `data/portrait-assets/`에 커밋한다. 빌드는 승인된 파일만 복사한다. PNG 공유에서 사진을 사용하려면 별도로 `share_card` 권한을 확인해 추가한다. 현재 PNG 사진 합성은 CC BY 4.0 및 CC0에 적용되며 저작자, 원본 출처, 라이선스, 자르기 및 크기 조정을 표시한다.
 
 ## 배포
 

@@ -10,6 +10,11 @@ const loading = $("#loading");
 const results = $("#results");
 const form = $("#destiny-form");
 const error = $("#form-error");
+let portraits = {};
+const portraitManifest = fetch("/data/portraits.json", { signal: AbortSignal.timeout(1500) })
+  .then((response) => response.ok ? response.json() : {})
+  .then((manifest) => { portraits = manifest; })
+  .catch(() => {});
 
 async function loadPeople() {
   const response = await fetch("/data/celebrities.json");
@@ -27,14 +32,41 @@ function showToast(message) {
 
 function cardHtml(person, index, compact) {
   const c = person.compatibility;
+  const featured = index === 0 && !compact;
   const uncertain = person.boundary_uncertain ? '<p class="uncertain">이 인물은 절기 경계일 출생으로 월주에 불확실성이 있습니다.</p>' : "";
   const reasons = c.reasons.slice(0, compact ? 2 : 3).map((reason) => "<li>" + escapeHtml(reason) + "</li>").join("");
-  return '<article class="match-card ' + (index === 0 && !compact ? "first" : "") + '">' +
+  return '<article class="match-card ' + (featured ? "first" : "") + '">' +
+    '<div class="match-profile">' + portraitHtml(person, featured) +
     '<div class="match-head"><div><span class="rank">' + (compact ? "최애" : index + 1 + "위") + '</span><h3 class="match-name">' + escapeHtml(person.name) + '</h3><p class="match-meta">' + escapeHtml(person.occupation) + " · " + person.birth_date.slice(0, 4) + "년생</p></div>" +
-    '<div class="score"><strong>' + c.score + '</strong><small>점</small></div></div>' +
+    '<div class="score"><strong>' + c.score + '</strong><small>점</small></div></div></div>' +
     '<ul class="reason-list">' + reasons + '</ul>' +
     '<div class="evidence"><span>일간 ' + escapeHtml(c.evidence.dayStemElement) + '</span><span>일지 ' + escapeHtml(c.evidence.dayBranch) + '</span><span>오행 보완 ' + c.evidence.elementComplement + '%</span></div>' + uncertain + '</article>';
 }
+
+function portraitHtml(person, featured, thumbnail = false) {
+  const photo = portraits[person.id];
+  const fallback = '<span class="portrait-placeholder" aria-hidden="true"><b>✦</b></span>';
+  const image = photo ? '<img src="' + escapeHtml(featured ? photo.src : photo.smallSrc) +
+    '" alt="" width="240" height="320" loading="lazy" decoding="async">' : "";
+  const frame = '<span class="portrait-frame">' + fallback + image + '</span>';
+  if (thumbnail) return '<span class="portrait portrait-thumbnail">' + frame + '</span>';
+  const credit = photo ? '<figcaption class="portrait-credit">' + portraitCredit(photo) + '</figcaption>' : "";
+  return '<figure class="portrait">' + frame + credit + '</figure>';
+}
+
+function portraitCredit(photo) {
+  return '<a href="' + escapeHtml(photo.sourceUrl) +
+    '" target="_blank" rel="noopener noreferrer">' + escapeHtml(photo.attribution) +
+    '</a> · <a href="' + escapeHtml(photo.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' +
+    escapeHtml(photo.license) + '</a> · 자르기';
+}
+
+document.addEventListener("error", (event) => {
+  if (event.target.matches?.(".portrait-frame img")) {
+    event.target.closest(".portrait").classList.add("portrait-unavailable");
+    event.target.remove();
+  }
+}, true);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
@@ -68,7 +100,7 @@ form.addEventListener("submit", async (event) => {
     state.samju = calculateSamju(birthDate);
     state.ranking = rankCelebrities(state.samju, state.people, state.targetGender);
     if (state.ranking.length < 3) throw new Error("조건에 맞는 데이터가 부족합니다.");
-    await new Promise((resolve) => setTimeout(resolve, 850));
+    await Promise.all([portraitManifest, new Promise((resolve) => setTimeout(resolve, 850))]);
     loading.hidden = true;
     renderResults();
     track("test_complete", { target_gender: state.targetGender, top_score_band: Math.floor(state.ranking[0].compatibility.score / 10) * 10, boundary_uncertain: state.samju.boundaryUncertain });
@@ -90,14 +122,19 @@ $("#search-form").addEventListener("submit", (event) => {
   track("celebrity_search", { result_scope: "local_dataset" });
   const matches = state.people.filter((person) => person.name.toLocaleLowerCase("ko").includes(query)).slice(0, 8);
   if (!matches.length) { container.innerHTML = '<p class="match-meta">확보된 검증 데이터에서 찾지 못했습니다.</p>'; return; }
-  container.innerHTML = matches.map((person) => '<button class="search-person" type="button" data-id="' + person.id + '"><span><b>' + escapeHtml(person.name) + '</b><small>' + escapeHtml(person.occupation) + " · " + person.birth_date.slice(0, 4) + '년생</small></span><b>결과 열기</b></button>').join("");
+  container.innerHTML = matches.map((person) => '<div class="search-profile"><button class="search-person" type="button" data-id="' + person.id + '">' +
+    portraitHtml(person, false, true) + '<span class="search-person-info"><b>' + escapeHtml(person.name) +
+    '</b><small>' + escapeHtml(person.occupation) + " · " + person.birth_date.slice(0, 4) +
+    '년생</small></span><b>결과 열기</b></button>' +
+    (portraits[person.id] ? '<small class="portrait-credit">' + portraitCredit(portraits[person.id]) + '</small>' : "") +
+    '</div>').join("");
 });
 
 $("#search-results").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-id]");
   if (!button) return;
   button.disabled = true;
-  button.querySelector("b:last-child").textContent = "광고 확인 중";
+  button.querySelector(":scope > b").textContent = "광고 확인 중";
   track("rewarded_ad_request", { ad_mode: config.adMode || "unconfigured" });
   const outcome = await requestRewardedAd();
   if (outcome.status === "unavailable") {
@@ -108,7 +145,7 @@ $("#search-results").addEventListener("click", async (event) => {
   }
   if (!outcome.granted) {
     button.disabled = false;
-    button.querySelector("b:last-child").textContent = "다시 열기";
+    button.querySelector(":scope > b").textContent = "다시 열기";
     return;
   }
   const person = state.people.find((item) => item.id === button.dataset.id);
@@ -129,11 +166,28 @@ function createShareCanvas() {
   ctx.strokeStyle = "#a98643"; ctx.lineWidth = 2; ctx.strokeRect(55, 55, 970, 1240);
   ctx.fillStyle = "#a98643"; ctx.font = "28px Georgia"; ctx.textAlign = "center"; ctx.fillText("✦  STARSAJU  ✦", 540, 150);
   ctx.fillStyle = "#191813"; ctx.font = "58px serif"; ctx.fillText("나의 운명의 이상형", 540, 275);
-  ctx.font = "bold 112px sans-serif"; ctx.fillText(first.name, 540, 500);
-  ctx.fillStyle = "#a98643"; ctx.font = "180px Georgia"; ctx.fillText(String(first.compatibility.score), 510, 750);
-  ctx.font = "42px sans-serif"; ctx.fillText("점", 680, 740);
-  ctx.fillStyle = "#191813"; ctx.font = "34px sans-serif"; ctx.fillText(first.compatibility.reasons[0], 540, 890, 850);
+  const photo = portraits[first.id];
+  const image = $("#top-results .first .portrait-frame img");
+  const includePhoto = Boolean(photo?.shareAllowed && image?.complete && image.naturalWidth);
+  if (includePhoto) ctx.drawImage(image, 366, 312, 348, 464);
+  ctx.font = includePhoto ? "bold 72px sans-serif" : "bold 112px sans-serif";
+  ctx.fillText(first.name, 540, includePhoto ? 875 : 500, 850);
+  ctx.fillStyle = "#a98643";
+  ctx.font = includePhoto ? "114px Georgia" : "180px Georgia";
+  ctx.fillText(String(first.compatibility.score), 520, includePhoto ? 997 : 750);
+  ctx.font = "42px sans-serif"; ctx.fillText("점", 708, includePhoto ? 992 : 740);
+  ctx.fillStyle = "#191813"; ctx.font = "34px sans-serif";
+  ctx.fillText(first.compatibility.reasons[0], 540, includePhoto ? 1058 : 890, 850);
   ctx.fillStyle = "#716d62"; ctx.font = "27px sans-serif"; ctx.fillText("삼주 기반 오락용 궁합 지표 · " + ENGINE_VERSION, 540, 1180);
+  if (includePhoto) {
+    ctx.font = "20px sans-serif";
+    const credit = [...photo.attribution];
+    for (let i = 0; i < credit.length; i += 40) {
+      ctx.fillText(credit.slice(i, i + 40).join(""), 540, 1093 + (i / 40) * 16, 900);
+    }
+    ctx.fillText(photo.sourceUrl.length < 75 ? photo.sourceUrl : photo.shareSourceUrl, 540, 1218, 900);
+    ctx.fillText(photo.licenseUrl + " · 자르기 및 크기 조정", 540, 1248, 900);
+  }
   return canvas;
 }
 
@@ -167,4 +221,4 @@ if (config.mainCtaUrl) {
 } else {
   cta.querySelector("span").textContent = "운명의 교집합 준비 중";
 }
-track("page_view", { app_version: config.appVersion || "0.1.0" });
+track("page_view", { app_version: config.appVersion || "0.1.1" });
